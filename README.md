@@ -60,10 +60,10 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 | Node.js LTS | `26.13.1` |
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
-| Uncompressed size (per arch) | `amd64: 114.2 MB, arm64: 411.6 MB` |
-| Last verified build (UTC) | `2026-11-29` |
-| Published multi-arch digest | `dgcosenza/flame@sha256:8386a390b6b80830741aee7d92a7885da68d1d55b532bdc4fb8c00d4d40fdf78` |
-| GHCR mirror | `ghcr.io/dgcosenza/flame@sha256:8386a390b6b80830741aee7d92a7885da68d1d55b532bdc4fb8c00d4d40fdf78` |
+| Uncompressed size (per arch) | `amd64: 114.1 MB, arm64: 411.2 MB` |
+| Last verified build (UTC) | `2026-11-30` |
+| Published multi-arch digest | `dgcosenza/flame@sha256:145fbe28c1209c90290f8849d26338765171a84b51b846b3ae7d6b131311cb69` |
+| GHCR mirror | `ghcr.io/dgcosenza/flame@sha256:145fbe28c1209c90290f8849d26338765171a84b51b846b3ae7d6b131311cb69` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (13 upstream-unfixed) |
 <!-- versions:end -->
