@@ -23,7 +23,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/dgcosenza/flame-docker?logo=github)](https://github.com/dgcosenza/flame-docker/commits/main)
 [![Docker Pulls](https://img.shields.io/docker/pulls/dgcosenza/flame?logo=docker&logoColor=white)](https://hub.docker.com/r/dgcosenza/flame)
 [![Docker Image Size](https://img.shields.io/docker/image-size/dgcosenza/flame/latest?logo=docker&logoColor=white)](https://hub.docker.com/r/dgcosenza/flame)
-[![Registries: Docker Hub + GHCR](https://img.shields.io/badge/registries-Docker%20Hub%20%2B%20GHCR-2496ED?logo=docker&logoColor=white)](https://github.com/dgcosenza/flame-docker/pkgs/container/flame)
+[![Registries: Docker Hub + GHCR + GitLab](https://img.shields.io/badge/registries-Docker%20Hub%20%2B%20GHCR%20%2B%20GitLab-2496ED?logo=docker&logoColor=white)](https://github.com/dgcosenza/flame-docker/pkgs/container/flame)
 [![Packaging License: MIT](https://img.shields.io/badge/packaging-MIT-blue?logo=opensourceinitiative&logoColor=white)](https://github.com/dgcosenza/flame-docker/blob/main/LICENSE)
 [![Upstream License](https://img.shields.io/badge/upstream-MIT-green?logo=opensourceinitiative&logoColor=white)](https://github.com/AlexStapleton/Flame-Revamped/blob/main/LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/dgcosenza/flame-docker?logo=github)](https://github.com/dgcosenza/flame-docker/issues)
@@ -33,6 +33,7 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 
 - **Docker Hub:** [`dgcosenza/flame`](https://hub.docker.com/r/dgcosenza/flame)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/flame`](https://github.com/dgcosenza/flame-docker/pkgs/container/flame) (identical signed multi-arch digest)
+- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/flame`](https://gitlab.com/dgcosenza/containers/container_registry) (identical signed digest)
 - **Source Repository:** [`dgcosenza/flame-docker`](https://github.com/dgcosenza/flame-docker)
 - **Upstream Application:** [`AlexStapleton/Flame-Revamped`](https://github.com/AlexStapleton/Flame-Revamped) `v2.1.0` (fork of [`pawelmalak/flame`](https://github.com/pawelmalak/flame))
 - **License:** MIT
@@ -64,6 +65,7 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 | Last verified build (UTC) | `2026-11-30` |
 | Published multi-arch digest | `dgcosenza/flame@sha256:145fbe28c1209c90290f8849d26338765171a84b51b846b3ae7d6b131311cb69` |
 | GHCR mirror | `ghcr.io/dgcosenza/flame@sha256:145fbe28c1209c90290f8849d26338765171a84b51b846b3ae7d6b131311cb69` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/flame@sha256:145fbe28c1209c90290f8849d26338765171a84b51b846b3ae7d6b131311cb69` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (13 upstream-unfixed) |
 <!-- versions:end -->
