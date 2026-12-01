@@ -33,7 +33,7 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 
 - **Docker Hub:** [`dgcosenza/flame`](https://hub.docker.com/r/dgcosenza/flame)
 - **GitHub Container Registry (GHCR):** [`ghcr.io/dgcosenza/flame`](https://github.com/dgcosenza/flame-docker/pkgs/container/flame) (identical signed multi-arch digest)
-- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/flame`](https://gitlab.com/dgcosenza/containers/container_registry) (identical signed digest)
+- **GitLab Container Registry:** [`registry.gitlab.com/dgcosenza/containers/flame`](https://gitlab.com/dgcosenza/containers/container_registry/13089860) (identical signed digest)
 - **Source Repository:** [`dgcosenza/flame-docker`](https://github.com/dgcosenza/flame-docker)
 - **Upstream Application:** [`AlexStapleton/Flame-Revamped`](https://github.com/AlexStapleton/Flame-Revamped) `v2.1.0` (fork of [`pawelmalak/flame`](https://github.com/pawelmalak/flame))
 - **License:** MIT
@@ -73,6 +73,8 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 
 ## Tags and Versioning Policy
 
+Identical signed multi-arch digests are published to **Docker Hub** (`dgcosenza/flame`), **GHCR** (`ghcr.io/dgcosenza/flame`), and **GitLab Container Registry** (`registry.gitlab.com/dgcosenza/containers/flame`).
+
 | Tag | Policy | Description |
 | --- | --- | --- |
 | `<version>-<commit>-<YYYYMMDD>` (e.g. `2.1.0-0d6221d8-20261124`) | **Immutable** | Point-in-time build pinning the upstream release, commit, and build date. |
@@ -97,7 +99,7 @@ image: dgcosenza/flame:latest@sha256:<digest>
 | `linux/amd64` | **Published & natively tested** | Native x86_64 build, smoke, Dive, Trivy/Grype, Cosign, SLSA L3. |
 | `linux/arm64` | **Published & natively tested** | Native ARM64 build, smoke, Dive, Trivy/Grype, Cosign, SLSA L3. |
 
-Identical multi-arch OCI manifest digests are published to **Docker Hub** and **GHCR** (`ghcr.io/dgcosenza/*`), accompanied by automated signed [GitHub Releases](https://github.com/dgcosenza/flame-docker/releases).
+Identical multi-arch OCI manifest digests are published to **Docker Hub** (`dgcosenza/flame`), **GHCR** (`ghcr.io/dgcosenza/flame`), and **GitLab Container Registry** (`registry.gitlab.com/dgcosenza/containers/flame`), accompanied by automated signed [GitHub Releases](https://github.com/dgcosenza/flame-docker/releases).
 
 ## Quick Start
 
@@ -241,7 +243,7 @@ Stop `flame` briefly before archiving `/app/data` (SQLite WAL mode) with `tar --
 
 ## Supply-Chain Verification
 
-Every published digest (multi-arch index and per-architecture manifests) on both Docker Hub and GHCR is keyless-signed with **Sigstore Cosign** (GitHub OIDC), attested with **SPDX** and **CycloneDX** SBOMs, and backed by **SLSA Build L3** provenance (`actions/attest-build-provenance`).
+Every published digest (multi-arch index and per-architecture manifests) across Docker Hub, GHCR, and GitLab Container Registry is keyless-signed with **Sigstore Cosign** (GitHub OIDC), attested with **SPDX** and **CycloneDX** SBOMs, and backed by **SLSA Build L3** provenance (`actions/attest-build-provenance`).
 
 ### Verify image signature with Cosign
 
@@ -252,6 +254,8 @@ cosign verify \
   ghcr.io/dgcosenza/flame:latest
 
 # Identical digest on Docker Hub: replace ghcr.io/dgcosenza/flame:latest with dgcosenza/flame:latest
+
+# Identical signed digests are also verifiable on Docker Hub (dgcosenza/flame:latest) and GitLab (registry.gitlab.com/dgcosenza/containers/flame:latest)
 ```
 
 ### Verify SPDX / CycloneDX SBOM attestations and SLSA Build Provenance
@@ -301,7 +305,7 @@ Build arguments (`NODE_VERSION`, `FLAME_REPO`, `FLAME_VERSION`, `FLAME_COMMIT`, 
 
 ## Update Policy
 
-[`.github/workflows/daily.yml`](https://github.com/dgcosenza/flame-docker/blob/main/.github/workflows/daily.yml) runs daily at **04:17 UTC**, on `main` pushes, PRs, and `workflow_dispatch`: resolves Node LTS + `Flame-Revamped`, rebuilds `--no-cache`, enforces `npm audit` + Trivy + Grype (0 fixable CVEs of any severity) + Dive + [`tests/smoke.sh`](https://github.com/dgcosenza/flame-docker/blob/main/tests/smoke.sh), publishes Cosign-signed SLSA L3 digests to Docker Hub, GHCR, and configured secondary registries, syncs `versions.json`/`README.md`/`CHANGELOG.md`/Hub overview, and manages a single `ci-failure` issue ([`docs/UPDATE-POLICY.md`](https://github.com/dgcosenza/flame-docker/blob/main/docs/UPDATE-POLICY.md)). Pin deployments by `@sha256` digest.
+[`.github/workflows/daily.yml`](https://github.com/dgcosenza/flame-docker/blob/main/.github/workflows/daily.yml) runs daily at **04:17 UTC**, on `main` pushes, PRs, and `workflow_dispatch`: resolves Node LTS + `Flame-Revamped`, rebuilds `--no-cache`, enforces `npm audit` + Trivy + Grype (0 fixable CVEs of any severity) + Dive + [`tests/smoke.sh`](https://github.com/dgcosenza/flame-docker/blob/main/tests/smoke.sh), publishes Cosign-signed SLSA L3 digests to Docker Hub, GHCR, and GitLab Container Registry, syncs `versions.json`/`README.md`/`CHANGELOG.md`/Hub overview, and manages a single `ci-failure` issue ([`docs/UPDATE-POLICY.md`](https://github.com/dgcosenza/flame-docker/blob/main/docs/UPDATE-POLICY.md)). Pin deployments by `@sha256` digest.
 
 
 ## Design Decisions
