@@ -57,11 +57,14 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=source /src/ ./
 
-# Update server dependencies to latest compatible releases, rebuild native sqlite3
-# against Debian 13 (trixie) glibc + current Node LTS ABI, run the full test
-# suite, prune devDependencies, and fail the build on any npm audit finding.
+# Update server dependencies to latest compatible releases, enforce patched
+# transitive tar/ws releases, rebuild native sqlite3 against Debian 13 (trixie)
+# glibc + current Node LTS ABI, run the full test suite, prune devDependencies,
+# and fail the build on any npm audit finding.
 RUN rm -rf /app/client \
-    && npm update \
+    && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...(p.overrides||{}), tar:"^8.1.0", ws:"^8.23.1"}; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
+    && rm -f package-lock.json \
+    && npm install --no-audit --no-fund \
     && npm rebuild sqlite3 --build-from-source \
     && npm test \
     && npm prune --omit=dev \
