@@ -62,10 +62,11 @@ COPY --from=source /src/ ./
 # glibc + current Node LTS ABI, run the full test suite, prune devDependencies,
 # and fail the build on any npm audit finding.
 RUN rm -rf /app/client \
-    && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...(p.overrides||{}), tar:"^8.1.0", ws:"^8.23.1"}; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
-    && rm -f package-lock.json \
-    && npm install --no-audit --no-fund \
+    && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.dependencies.ws="^8.23.1"; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
+    && npm update \
     && npm rebuild sqlite3 --build-from-source \
+    && node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.overrides={...(p.overrides||{}), tar:"^8.1.0"}; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n");' \
+    && npm install --no-audit --no-fund --ignore-scripts \
     && npm test \
     && npm prune --omit=dev \
     && npm audit --omit=dev --audit-level=low
