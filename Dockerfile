@@ -72,7 +72,7 @@ RUN rm -rf /app/client \
     && npm audit --omit=dev --audit-level=low
 
 # ---- Stage 4: hardened Debian 13 (trixie) + Node LTS runtime ----
-FROM ${NODE_BASE} AS runtime
+FROM ${NODE_BASE} AS runtime-root
 
 ARG NODE_VERSION
 ARG FLAME_REPO
@@ -82,23 +82,6 @@ ARG IMAGE_CREATED=""
 ARG IMAGE_REVISION=""
 ARG IMAGE_SOURCE="https://github.com/dgcosenza/flame-docker"
 ARG DEBIAN_FRONTEND=noninteractive
-
-LABEL org.opencontainers.image.title="Flame (Debian 13 / Node LTS)" \
-      org.opencontainers.image.description="Hardened, multi-arch Debian 13 (trixie) and Node LTS container image for Flame self-hosted startpage, maintained by Daniel G. Cosenza from FNX Labs." \
-      org.opencontainers.image.url="https://hub.docker.com/r/dgcosenza/flame" \
-      org.opencontainers.image.source="${IMAGE_SOURCE}" \
-      org.opencontainers.image.documentation="${IMAGE_SOURCE}#readme" \
-      org.opencontainers.image.version="${FLAME_VERSION}" \
-      org.opencontainers.image.revision="${IMAGE_REVISION}" \
-      org.opencontainers.image.created="${IMAGE_CREATED}" \
-      org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.vendor="Daniel G. Cosenza from FNX Labs" \
-      org.opencontainers.image.authors="Daniel G. Cosenza from FNX Labs" \
-      org.opencontainers.image.base.name="node:${NODE_VERSION}-trixie-slim" \
-      io.github.dgcosenza.flame.upstream_repo="${FLAME_REPO}" \
-      io.github.dgcosenza.flame.upstream_version="${FLAME_VERSION}" \
-      io.github.dgcosenza.flame.upstream_commit="${FLAME_COMMIT}" \
-      io.github.dgcosenza.flame.node_version="${NODE_VERSION}"
 
 # Fully upgrade Debian 13 (trixie) base packages, install tini for PID 1,
 # remove build-only package managers not used at runtime, and create writable dirs.
@@ -139,6 +122,23 @@ COPY --chown=0:0 healthcheck.js ./healthcheck.js
 # Rebuilt Vite frontend assets
 COPY --from=client-builder --chown=0:0 /app/client/dist ./public
 
+# ---- Final stage: flattened rootfs (zero base-upgrade waste in Dive) ----
+FROM scratch AS runtime
+
+ARG NODE_VERSION
+ARG FLAME_REPO
+ARG FLAME_VERSION
+ARG FLAME_COMMIT
+ARG IMAGE_CREATED=""
+ARG IMAGE_REVISION=""
+ARG IMAGE_SOURCE="https://github.com/dgcosenza/flame-docker"
+
+# hadolint ignore=DL3067
+COPY --from=runtime-root / /
+
+ENV PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WORKDIR /app
+
 ENV NODE_ENV=production \
     PORT=5005
 
@@ -151,3 +151,20 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["node", "server.js"]
+
+LABEL org.opencontainers.image.title="Flame (Debian 13 / Node LTS)" \
+      org.opencontainers.image.description="Hardened, multi-arch Debian 13 (trixie) and Node LTS container image for Flame self-hosted startpage, maintained by Daniel G. Cosenza from FNX Labs." \
+      org.opencontainers.image.url="https://hub.docker.com/r/dgcosenza/flame" \
+      org.opencontainers.image.source="${IMAGE_SOURCE}" \
+      org.opencontainers.image.documentation="${IMAGE_SOURCE}#readme" \
+      org.opencontainers.image.version="${FLAME_VERSION}" \
+      org.opencontainers.image.revision="${IMAGE_REVISION}" \
+      org.opencontainers.image.created="${IMAGE_CREATED}" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.vendor="Daniel G. Cosenza from FNX Labs" \
+      org.opencontainers.image.authors="Daniel G. Cosenza from FNX Labs" \
+      org.opencontainers.image.base.name="node:${NODE_VERSION}-trixie-slim" \
+      io.github.dgcosenza.flame.upstream_repo="${FLAME_REPO}" \
+      io.github.dgcosenza.flame.upstream_version="${FLAME_VERSION}" \
+      io.github.dgcosenza.flame.upstream_commit="${FLAME_COMMIT}" \
+      io.github.dgcosenza.flame.node_version="${NODE_VERSION}"
