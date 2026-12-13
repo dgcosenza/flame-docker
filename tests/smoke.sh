@@ -29,7 +29,7 @@ test "$UID_ACTUAL" = "1000"
 # Wait for Docker's built-in HEALTHCHECK to report status=healthy
 HEALTH_STATUS=""
 for _ in $(seq 1 45); do
-  if ! docker ps -q --filter "name=^/${NAME}$" | grep -q .; then
+  if [ -z "$(docker ps -q --filter "name=^/${NAME}$")" ]; then
     echo "ERROR: flame container exited prematurely:" >&2
     docker logs "$NAME" >&2 || true
     exit 1
@@ -60,8 +60,8 @@ if docker exec -e PORT=5999 "$NAME" node /app/healthcheck.js; then
 fi
 
 # Verify HTTP 200 on / and /health
-curl -fsS http://127.0.0.1:15005/ | grep -q "<title>Flame</title>"
-curl -fsS http://127.0.0.1:15005/health | grep -q '"status":"healthy"'
+curl -fsS http://127.0.0.1:15005/ | grep "<title>Flame</title>" >/dev/null
+curl -fsS http://127.0.0.1:15005/health | grep '"status":"healthy"' >/dev/null
 
 # Verify data/.secret created with strict mode 0600
 SECRET_MODE="$(stat -c '%a' "${TMPDATA}/.secret")"
