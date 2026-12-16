@@ -11,8 +11,8 @@
     "linux/arm64"
   ],
   "sizes_mb": {
-    "amd64": "111.6",
-    "arm64": "397.2"
+    "amd64": "111.3",
+    "arm64": "396.0"
   },
   "signed": true,
   "slsa_provenance": true,
@@ -24,10 +24,10 @@
   "base_image": "node:26.15.0-trixie-slim",
   "base_digest": "sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818",
   "debian_version": "13.8",
-  "build_date": "2026-12-14",
-  "built_at_utc": "2026-12-14T20:55:21Z",
-  "image_digest": "dgcosenza/flame@sha256:0f1f55526e8bdefa7f9ab25173dccfc8d99ce51a6a7abcee3f9cd69ad63a24fb",
-  "ghcr_digest": "ghcr.io/dgcosenza/flame@sha256:0f1f55526e8bdefa7f9ab25173dccfc8d99ce51a6a7abcee3f9cd69ad63a24fb",
+  "build_date": "2026-12-16",
+  "built_at_utc": "2026-12-16T00:24:05Z",
+  "image_digest": "dgcosenza/flame@sha256:b0234ad01e02e5acd8cfff6fe62c4ec19de248d7ca2c123f0f3d758502811d63",
+  "ghcr_digest": "ghcr.io/dgcosenza/flame@sha256:b0234ad01e02e5acd8cfff6fe62c4ec19de248d7ca2c123f0f3d758502811d63",
   "fixable_critical_high": 0,
   "unfixed_cves": [
     "CVE-2025-69720",
@@ -40,6 +40,7 @@
     "CVE-2026-78408",
     "CVE-2026-78409",
     "CVE-2026-78410",
+    "CVE-2026-91094",
     "CVE-2026-9538"
   ]
 }
