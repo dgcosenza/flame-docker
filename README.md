@@ -52,6 +52,7 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
   1. `01-secrets-and-startup.patch` — Loads `/run/secrets/*` and `PASSWORD_FILE` / `SECRET_FILE` before secret initialization and password validation, supporting secret-only deployments without plaintext `PASSWORD` env vars.
   2. `02-dot-secret-compat.patch` — Preserves `pawelmalak/flame`'s `data/.secret` (with fallback to `Flame-Revamped`'s `data/secret.key`) and writes newly generated secret files with mode `0600`.
   3. `03-mass-assignment-allowlists.patch` — Enforces explicit field allowlists in app, bookmark, and category create/update controllers (mitigating CWE-915).
+  4. `04-replace-node-schedule-with-timers.patch` — Replaces `node-schedule` (which pulls in vulnerable `cron-parser <=5.10.0`, `GHSA-r9w7-75q6-r884`) with built-in wall-clock-aligned Node.js timers for the fixed 15-minute weather and 1-minute app-sync intervals.
 
 
 ## Current Versions
