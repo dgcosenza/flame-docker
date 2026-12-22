@@ -1,0 +1,55 @@
+diff --git a/package.json b/package.json
+index 003ce22..ba21cca 100644
+--- a/package.json
++++ b/package.json
+@@ -33,7 +33,6 @@
+     "jsonwebtoken": "^9.0.3",
+     "morgan": "^1.11.0",
+     "multer": "^2.0.2",
+-    "node-schedule": "^2.0.0",
+     "sequelize": "^6.37.7",
+     "sqlite3": "^6.0.1",
+     "ws": "^8.22.0"
+diff --git a/utils/jobs.js b/utils/jobs.js
+index 9a04224..553493a 100644
+--- a/utils/jobs.js
++++ b/utils/jobs.js
+@@ -1,4 +1,19 @@
+-const schedule = require('node-schedule');
++// Wall-clock-aligned periodic timer replacing node-schedule (eliminates
++// vulnerable transitive cron-parser <=5.10.0 / GHSA-r9w7-75q6-r884).
++function scheduleAligned(intervalMs, task) {
++  const delayMs = intervalMs - (Date.now() % intervalMs);
++  let intervalId = null;
++  const timeoutId = setTimeout(() => {
++    task();
++    intervalId = setInterval(task, intervalMs);
++  }, delayMs);
++  return {
++    cancel() {
++      clearTimeout(timeoutId);
++      if (intervalId !== null) clearInterval(intervalId);
++    },
++  };
++}
+ const refreshWeather = require('./refreshWeather');
+ const refreshWeatherIfStale = require('./refreshWeatherIfStale');
+ const createWeatherTick = require('./weatherTick');
+@@ -31,7 +46,7 @@ module.exports = async function () {
+     refresh: refreshWeather,
+     onError: (err) => logger.log(err.message, 'ERROR'),
+   });
+-  schedule.scheduleJob('updateWeather', '0 */15 * * * *', weatherTick);
++  scheduleAligned(15 * 60 * 1000, weatherTick);
+ 
+   // Fetch once at startup when the stored weather is older than one tick or
+   // predates the forecast fields (first start after upgrading), so the widget
+@@ -59,7 +74,7 @@ module.exports = async function () {
+     idleWindowMs,
+     onError: (err) => logger.log(`App sync failed: ${err.message}`, 'ERROR'),
+   });
+-  schedule.scheduleJob('syncApps', '0 * * * * *', syncTick);
++  scheduleAligned(60 * 1000, syncTick);
+ 
+   // Run one sync at startup so discovered apps appear promptly instead of after
+   // the first scheduled tick.
