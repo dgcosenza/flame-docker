@@ -65,10 +65,10 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 | Base OS | `Debian 13.8 (trixie-slim)` |
 | Architectures | `linux/amd64, linux/arm64` |
 | Uncompressed size (per arch) | `amd64: 110.2 MB, arm64: 390.8 MB` |
-| Last verified build (UTC) | `2026-12-22` |
-| Published multi-arch digest | `dgcosenza/flame@sha256:78cf5e89623a6ececdbb6d66b08e41edbced445a24a7e797891edf226d5d8d9d` |
-| GHCR mirror | `ghcr.io/dgcosenza/flame@sha256:78cf5e89623a6ececdbb6d66b08e41edbced445a24a7e797891edf226d5d8d9d` |
-| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/flame@sha256:78cf5e89623a6ececdbb6d66b08e41edbced445a24a7e797891edf226d5d8d9d` |
+| Last verified build (UTC) | `2026-12-23` |
+| Published multi-arch digest | `dgcosenza/flame@sha256:bc51b26a1f9e57e8f3b5491a5952f080f90ab80feec70dba219be1f0225f8f5a` |
+| GHCR mirror | `ghcr.io/dgcosenza/flame@sha256:bc51b26a1f9e57e8f3b5491a5952f080f90ab80feec70dba219be1f0225f8f5a` |
+| GitLab mirror | `registry.gitlab.com/dgcosenza/containers/flame@sha256:bc51b26a1f9e57e8f3b5491a5952f080f90ab80feec70dba219be1f0225f8f5a` |
 | Supply chain | Cosign OIDC signed + SPDX & CycloneDX SBOM attestations + SLSA Build L3 provenance |
 | Security gate (Trivy + Grype on SBOM) | **0 fixable findings of any severity** (16 upstream-unfixed) |
 <!-- versions:end -->
