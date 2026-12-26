@@ -1,4 +1,4 @@
-# Flame — Hardened Debian 13 (trixie) / Node.js LTS Image
+# Flame - Hardened Debian 13 (trixie) / Node.js LTS Image
 
 [![Daily CI](https://github.com/dgcosenza/flame-docker/actions/workflows/daily.yml/badge.svg)](https://github.com/dgcosenza/flame-docker/actions/workflows/daily.yml)
 [![OpenSSF Scorecard Workflow](https://github.com/dgcosenza/flame-docker/actions/workflows/scorecard.yml/badge.svg)](https://github.com/dgcosenza/flame-docker/actions/workflows/scorecard.yml)
@@ -45,14 +45,10 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 
 `dgcosenza/flame`, maintained by **Daniel G. Cosenza from FNX Labs**, replaces the legacy `pawelmalak/flame` (`v2.4.0` / EOL Node 20) image with a drop-in, hardened build on **Debian 13 (`trixie-slim`)** + **Node.js 26 LTS**:
 
-- **Maintained application base:** Built from a commit-pinned checkout of [`AlexStapleton/Flame-Revamped`](https://github.com/AlexStapleton/Flame-Revamped) (`v2.1.0`, commit `0d6221d8`), modernizing Flame to **Express 5**, **Sequelize 6**, **sqlite3 6** (bundled SQLite 3.52), **React 19**, **Vite 8**, and **TypeScript 7** with 250+ automated tests and XSS/CSP/auth hardening while preserving the classic Flame layout and SQLite data model.
-- **Current OS and runtime:** Based on official `node:<LTS>-trixie-slim` (latest Debian 13 point release, 13.8 as of 2026-11-24), upgraded via `apt-get update && apt-get -y upgrade` at build time, with native `sqlite3` compiled from source against Debian 13 glibc and Node 26.
-- **Zero-vulnerability build gates (all severities with a fix):** Both server and frontend dependencies are updated at build time, the Vite frontend is rebuilt from source, all unit tests run during build, `npm audit --audit-level=low` must report **0 vulnerabilities** on client and server, and Trivy must report **0 fixable vulnerabilities of any severity** before publication.
-- **Audited packaging patches (`patches/`):**
-  1. `01-secrets-and-startup.patch` — Loads `/run/secrets/*` and `PASSWORD_FILE` / `SECRET_FILE` before secret initialization and password validation, supporting secret-only deployments without plaintext `PASSWORD` env vars.
-  2. `02-dot-secret-compat.patch` — Preserves `pawelmalak/flame`'s `data/.secret` (with fallback to `Flame-Revamped`'s `data/secret.key`) and writes newly generated secret files with mode `0600`.
-  3. `03-mass-assignment-allowlists.patch` — Enforces explicit field allowlists in app, bookmark, and category create/update controllers (mitigating CWE-915).
-  4. `04-replace-node-schedule-with-timers.patch` — Replaces `node-schedule` (which pulls in vulnerable `cron-parser <=5.10.0`, `GHSA-r9w7-75q6-r884`) with built-in wall-clock-aligned Node.js timers for the fixed 15-minute weather and 1-minute app-sync intervals.
+- **Maintained application base:** Commit-pinned [`AlexStapleton/Flame-Revamped`](https://github.com/AlexStapleton/Flame-Revamped) `v2.1.0` (`0d6221d8`) on Express 5, Sequelize 6, sqlite3 6, React 19, Vite 8, and TypeScript 7, with XSS/CSP/auth hardening and the classic Flame layout.
+- **Current OS and runtime:** Official `node:<LTS>-trixie-slim`, upgraded at build time, with native `sqlite3` compiled against Debian 13 glibc and Node LTS.
+- **Zero-vulnerability build gates:** Client and server dependencies are updated, the frontend is rebuilt, unit tests run, `npm audit --audit-level=low` must report **0 vulnerabilities**, and Trivy plus Grype must report **0 fixable findings of any severity**.
+- **Audited packaging patches (`patches/`):** secrets file loading, `data/.secret` compatibility, mass-assignment allowlists, and replacement of `node-schedule` / `cron-parser` with built-in timers.
 
 
 ## Current Versions
@@ -87,7 +83,7 @@ Identical signed multi-arch digests are published to **Docker Hub** (`dgcosenza/
 | `<version>` (e.g. `2.1.0`) | Moving (patch line) | Latest verified build in the `2.1.0` line. |
 | `latest` | Moving | Latest verified Debian 13 / Node LTS build passing all audit, test, Trivy, and Grype gates. |
 
-**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays — see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
+**Retention policy:** Floating/series tags (`latest`, version series) and GitHub Releases are kept indefinitely; current + 2 prior upstream versions are protected; daily `*-YYYYMMDD` snapshots are retained for **30 days** (min 14) and `sha-*` tags for **14 days** (min 7), pruned weekly on Sundays - see the [FNX Labs Retention & Cleanup Policy](https://dgcosenza.github.io/#retention-policy).
 
 **Production pinning:** Pin by **registry digest** rather than pulling unpinned `:latest`:
 
@@ -208,7 +204,7 @@ Flame listens on **`5005/tcp`** (UI, `/api/*`, `/health`, `/socket`). Bind to a 
 | `customQueries.json` | **Yes** | `1000:1000` | Custom search bar providers and prefixes. |
 | `.secret` *(or `secret.key`)* | **Yes (sensitive)** | `0600` `1000:1000` | Persistent HS256 JWT signing key. Never commit or print. |
 | `flame.css` | **Yes** | `1000:1000` | Custom CSS (copied to `/app/public/flame.css` at startup and on save). |
-| `uploads/` | **Yes** | `1000:1000` | Uploaded custom icons (PNG, JPEG, ICO, SVG — served with `nosniff` + sandbox CSP). |
+| `uploads/` | **Yes** | `1000:1000` | Uploaded custom icons (PNG, JPEG, ICO, SVG) served with `nosniff` + sandbox CSP. |
 | `db_backups/` | Optional | `1000:1000` | Automatic pre-migration copies of `db.sqlite`. |
 
 ### `/app/log` (optional)
@@ -257,11 +253,9 @@ cosign verify \
   --certificate-identity-regexp="^https://github\.com/dgcosenza/flame-docker/\.github/workflows/daily\.yml@refs/heads/main$" \
   --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \
   ghcr.io/dgcosenza/flame:latest
-
-# Identical digest on Docker Hub: replace ghcr.io/dgcosenza/flame:latest with dgcosenza/flame:latest
-
-# Identical signed digests are also verifiable on Docker Hub (dgcosenza/flame:latest) and GitLab (registry.gitlab.com/dgcosenza/containers/flame:latest)
 ```
+
+The same digest is published as `dgcosenza/flame:latest` on Docker Hub and `registry.gitlab.com/dgcosenza/containers/flame:latest` on GitLab.
 
 ### Verify SPDX / CycloneDX SBOM attestations and SLSA Build Provenance
 
@@ -278,13 +272,13 @@ gh attestation verify oci://ghcr.io/dgcosenza/flame:latest --owner dgcosenza
 
 ## Security Notes
 
-- **Non-root & read-only code:** Runs as `node` (UID/GID `1000`) with `no-new-privileges:true`. `/app` code, `node_modules`, and static `/app/public` assets are `root:root` read-only; only `/app/data`, `/app/log`, and `/app/public/flame.css` are writable by UID `1000`.
-- **Minimal runtime:** Compilers, `git`, `npm`, `npx`, `corepack`, `yarn`, `curl`, and `wget` are excluded from the runtime layer. `/app/package-lock.json` stays intact for transparent vulnerability scanning.
-- **Secrets handling:** Prefer Docker secrets (`/run/secrets/password`) + `PASSWORD_FILE` over plaintext `PASSWORD` env vars.
-- **JWT signing & rotation:** `data/.secret` is created mode `0600`. Tokens require **HS256**, clamp TTLs to `1h|1d|14d|30d|1y` (default `14d`), and embed an HMAC password fingerprint (`pwf`). Rotating `PASSWORD` or `data/.secret` invalidates all active tokens immediately.
-- **Web hardening:** Strict `Content-Security-Policy`, `nosniff`, `SAMEORIGIN`, sandboxed `/uploads`, DOMPurify SVG sanitization, blocked `javascript:`/`data:` URLs, login rate limiting (10 failed attempts / 15 min), constant-time password verification, 100 KB JSON body cap (10 MB backup import), and explicit write field allowlists.
-- **LAN-only posture:** Because public dashboard items are unauthenticated by design, keep Flame bound to a private LAN interface rather than exposed on the public internet.
-- **Audit & CVE gate (all severities with a fix):** Builds fail on any `npm audit --audit-level=low` finding (>0), any **Trivy** fixable finding of any severity (`--ignore-unfixed`), or any **Grype** fixable finding of any severity (`--only-fixed`). Current status: **0 fixable vulnerabilities of any severity**. Trivy SARIF results are uploaded to GitHub Code Scanning, full Trivy/Grype reports and an **SPDX SBOM** are persisted as CI artifacts, and any upstream-unfixed Debian 13 advisories are cleared automatically by daily rebuilds once Debian Security publishes fixes. See [`SECURITY.md`](https://github.com/dgcosenza/flame-docker/blob/main/SECURITY.md).
+- **Non-root and read-only code:** Runs as `node` (UID/GID `1000`) with `no-new-privileges:true`. Application code is read-only; only `/app/data`, `/app/log`, and `/app/public/flame.css` are writable by UID `1000`.
+- **Minimal runtime:** Compilers, `git`, `npm`, `npx`, `corepack`, `yarn`, `curl`, and `wget` are excluded. `/app/package-lock.json` remains for scanning.
+- **Secrets handling:** Prefer Docker secrets (`/run/secrets/password`) and `PASSWORD_FILE` over plaintext `PASSWORD`.
+- **JWT signing and rotation:** `data/.secret` is mode `0600`. Tokens require **HS256**, clamp TTLs to `1h|1d|14d|30d|1y` (default `14d`), and embed a password fingerprint (`pwf`).
+- **Web hardening:** CSP, `nosniff`, `SAMEORIGIN`, sandboxed `/uploads`, SVG sanitization, login rate limiting, and write field allowlists.
+- **LAN-only posture:** Public dashboard items are unauthenticated by design; bind Flame to a private LAN interface.
+- **Audit and CVE gate:** Builds fail on any `npm audit --audit-level=low` finding, or any fixable Trivy or Grype finding of any severity. See [`SECURITY.md`](https://github.com/dgcosenza/flame-docker/blob/main/SECURITY.md).
 
 
 ## Healthcheck
@@ -310,7 +304,7 @@ Build arguments (`NODE_VERSION`, `FLAME_REPO`, `FLAME_VERSION`, `FLAME_COMMIT`, 
 
 ## Update Policy
 
-[`.github/workflows/daily.yml`](https://github.com/dgcosenza/flame-docker/blob/main/.github/workflows/daily.yml) runs daily at **04:17 UTC**, on `main` pushes, PRs, and `workflow_dispatch`: resolves Node LTS + `Flame-Revamped`, rebuilds `--no-cache`, enforces `npm audit` + Trivy + Grype (0 fixable CVEs of any severity) + Dive + [`tests/smoke.sh`](https://github.com/dgcosenza/flame-docker/blob/main/tests/smoke.sh), publishes Cosign-signed SLSA L3 digests to Docker Hub, GHCR, and GitLab Container Registry, syncs `versions.json`/`README.md`/`CHANGELOG.md`/Hub overview, and manages a single `ci-failure` issue ([`docs/UPDATE-POLICY.md`](https://github.com/dgcosenza/flame-docker/blob/main/docs/UPDATE-POLICY.md)). Pin deployments by `@sha256` digest.
+[`.github/workflows/daily.yml`](https://github.com/dgcosenza/flame-docker/blob/main/.github/workflows/daily.yml) rebuilds daily, enforces the audit, Trivy, Grype, Dive, and smoke gates, publishes signed SLSA L3 digests, and syncs docs plus the Docker Hub overview. Details: [`docs/UPDATE-POLICY.md`](https://github.com/dgcosenza/flame-docker/blob/main/docs/UPDATE-POLICY.md). Pin deployments by `@sha256` digest.
 
 
 ## Design Decisions
@@ -334,7 +328,7 @@ More cases (logout after upgrade, CSP, rate limiter behind a proxy, WAL backups)
 
 This repository follows a clear packaging-vs-upstream license split:
 
-- **Container packaging, scripts, CI workflows, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/flame-docker/blob/main/LICENSE) — copyright **Daniel G. Cosenza from FNX Labs**.
-- **Bundled upstream software — Flame / Flame-Revamped (`AlexStapleton/Flame-Revamped`, fork of `pawelmalak/flame`) (`upstream: MIT`):** Created by [Paweł Malak](https://github.com/pawelmalak/flame) and maintained by [Alex Stapleton](https://github.com/AlexStapleton/Flame-Revamped) — licensed under the [MIT License](https://github.com/AlexStapleton/Flame-Revamped/blob/main/LICENSE).
+- **Container packaging, scripts, CI workflows, and documentation (`packaging: MIT`):** Licensed under the [MIT License](https://github.com/dgcosenza/flame-docker/blob/main/LICENSE) - copyright **Daniel G. Cosenza from FNX Labs**.
+- **Bundled upstream software - Flame / Flame-Revamped (`AlexStapleton/Flame-Revamped`, fork of `pawelmalak/flame`) (`upstream: MIT`):** Created by [Paweł Malak](https://github.com/pawelmalak/flame) and maintained by [Alex Stapleton](https://github.com/AlexStapleton/Flame-Revamped) - licensed under the [MIT License](https://github.com/AlexStapleton/Flame-Revamped/blob/main/LICENSE).
 
 Full third-party notices are maintained in [`THIRD-PARTY-NOTICES.md`](https://github.com/dgcosenza/flame-docker/blob/main/THIRD-PARTY-NOTICES.md). Release history is maintained in [`CHANGELOG.md`](https://github.com/dgcosenza/flame-docker/blob/main/CHANGELOG.md).

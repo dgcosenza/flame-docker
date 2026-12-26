@@ -17,6 +17,8 @@ Maintained by **Daniel G. Cosenza from FNX Labs**.
 Run before opening a PR or pushing changes:
 ```bash
 .github/scripts/public-check.sh
+python3 -m unittest discover -s tests -p 'test_dockerhub_overview.py'
+python3 .github/scripts/sync-dockerhub-overview.py --check
 hadolint --config .hadolint.yaml Dockerfile
 shellcheck -S warning $(git ls-files '*.sh')
 zizmor --offline .github/workflows

@@ -11,6 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). App
 ### Documentation
 - Reduced the README below Docker Hub's 25,000-byte overview limit so the overview is no longer truncated; long procedures moved to `docs/` (migration, backup and restore, building from source, update policy, troubleshooting).
 
+### Fixed
+- Docker Hub overview sync now measures UTF-8 bytes, keeps the README within Hub limits, and truncates oversized markdown on a safe boundary instead of failing the daily build with HTTP 400.
+
 <!-- changelog:auto -->
 
 ## [2.1.0-0d6221d8] — 2026-12-26
