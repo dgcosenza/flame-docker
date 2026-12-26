@@ -33,10 +33,10 @@ Open an issue using the bug report template. Include:
 Every push and pull request runs automated checks. A pull request must have
 all of them green before it can be merged into `main`:
 
-- **Public content check** — no private infrastructure details and correct
+- **Public content check** - no private infrastructure details and correct
   attribution/license badges;
-- **Hadolint** — Dockerfile lint (blocking on warnings and above);
-- **Gitleaks** — secret scanning across the full history.
+- **Hadolint** - Dockerfile lint (blocking on warnings and above);
+- **Gitleaks** - secret scanning across the full history.
 
 You can run the content check locally with `.github/scripts/public-check.sh`
 (no Docker daemon required). The image build, vulnerability scans, and smoke
@@ -51,6 +51,11 @@ waits until Docker reports `healthy`, and exercises service-specific behaviour.
 Continuous integration runs the suite on every daily build:
 
     ./tests/smoke.sh "<image-reference>"
+
+Docker Hub overview limit handling is covered by:
+
+    python3 -m unittest discover -s tests -p 'test_dockerhub_overview.py'
+    python3 .github/scripts/sync-dockerhub-overview.py --check
 
 The first argument is the image reference to test. Continuous integration
 passes the just-built `ci-candidate` tag; locally, build or pull an image

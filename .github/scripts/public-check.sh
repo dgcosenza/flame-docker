@@ -13,6 +13,12 @@ grep -qF "$ATTRIBUTION" Dockerfile || { echo "::error::Dockerfile OCI authors/ve
 grep -qE 'img\.shields\.io/badge/packaging-MIT' README.md || { echo "::error::README.md must include the packaging: MIT license badge."; fail=1; }
 grep -qE 'img\.shields\.io/badge/upstream-[A-Za-z0-9_.+-]+' README.md || { echo "::error::README.md must include the upstream SPDX license badge."; fail=1; }
 grep -qE '^## License' README.md || { echo "::error::README.md must include a License section explaining the packaging/upstream split."; fail=1; }
+README_BYTES="$(wc -c < README.md | tr -d '[:space:]')"
+if [ "$README_BYTES" -gt 25000 ]; then
+  echo "::warning::README.md is ${README_BYTES} bytes; Docker Hub full_description is limited to 25000 UTF-8 bytes. The overview sync truncates a markdown-safe payload so the daily build can continue."
+elif [ "$README_BYTES" -gt 24000 ]; then
+  echo "::warning::README.md is ${README_BYTES} bytes; keep it at or below 24000 bytes so daily metadata updates remain inside Docker Hub's 25000-byte overview limit without truncation."
+fi
 PR_ACTOR="${PR_AUTHOR:-${GITHUB_ACTOR:-}}"
 IS_DEP_BOT=false
 case "$PR_ACTOR" in
