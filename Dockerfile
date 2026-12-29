@@ -9,13 +9,24 @@ ARG FLAME_COMMIT=0d6221d8ff4c800a93d6e42557ac16658ebaa6d5
 # ---- Stage 1: fetch pinned upstream source & apply audited patches ----
 FROM ${NODE_BASE} AS source
 
+ARG TARGETARCH
 ARG FLAME_REPO
 ARG FLAME_COMMIT
 ARG DEBIAN_FRONTEND=noninteractive
 
 WORKDIR /src
 
-RUN apt-get update \
+RUN expected_arch="${TARGETARCH:-}"; \
+    case "${expected_arch}" in \
+        386) expected_arch="i386" ;; \
+        arm) expected_arch="armhf" ;; \
+    esac; \
+    actual_arch="$(dpkg --print-architecture)"; \
+    if [ -n "${expected_arch}" ] && [ "${actual_arch}" != "${expected_arch}" ]; then \
+        echo "ERROR: stage architecture ${actual_arch} does not match TARGETARCH=${TARGETARCH:-}" >&2; \
+        exit 1; \
+    fi \
+    && apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates git \
     && rm -rf /var/lib/apt/lists/* \
     && git init \
@@ -74,6 +85,7 @@ RUN rm -rf /app/client \
 # ---- Stage 4: hardened Debian 13 (trixie) + Node LTS runtime ----
 FROM ${NODE_BASE} AS runtime-root
 
+ARG TARGETARCH
 ARG NODE_VERSION
 ARG FLAME_REPO
 ARG FLAME_VERSION
@@ -85,7 +97,17 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 # Fully upgrade Debian 13 (trixie) base packages, install tini for PID 1,
 # remove build-only package managers not used at runtime, and create writable dirs.
-RUN apt-get update \
+RUN expected_arch="${TARGETARCH:-}"; \
+    case "${expected_arch}" in \
+        386) expected_arch="i386" ;; \
+        arm) expected_arch="armhf" ;; \
+    esac; \
+    actual_arch="$(dpkg --print-architecture)"; \
+    if [ -n "${expected_arch}" ] && [ "${actual_arch}" != "${expected_arch}" ]; then \
+        echo "ERROR: stage architecture ${actual_arch} does not match TARGETARCH=${TARGETARCH:-}" >&2; \
+        exit 1; \
+    fi \
+    && apt-get update \
     && apt-get -y --no-install-recommends upgrade \
     && apt-get install -y --no-install-recommends tini \
     && apt-get clean \
