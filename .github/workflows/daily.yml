@@ -156,6 +156,18 @@ jobs:
             https://api.github.com/repos/AlexStapleton/Flame-Revamped/releases/latest 2>/dev/null || echo '{}')"
           UPSTREAM_LATEST_TAG="$(printf '%s' "$UPSTREAM_RELEASE_JSON" | jq -r '.tag_name // empty')"
 
+          resolve_multiarch_digest() {
+            local repo="$1" tag="$2" body
+            body="$(curl --retry 4 --retry-delay 5 --connect-timeout 15 --max-time 120 -fsSL "https://hub.docker.com/v2/repositories/${repo}/tags/${tag}" 2>/dev/null || true)"
+            [ -n "$body" ] || return 1
+            printf '%s' "$body" | jq -er '
+              select((.digest // "") != "")
+              | select((.images // []) | any(.os == "linux" and .architecture == "amd64" and (.status // "active") == "active" and (.digest // "") != ""))
+              | select((.images // []) | any(.os == "linux" and .architecture == "arm64" and (.status // "active") == "active" and (.digest // "") != ""))
+              | .digest
+            ' 2>/dev/null
+          }
+
           NODE_VERSION="${INPUT_NODE}"
           BASE_DIGEST=""
           if [ -z "$NODE_VERSION" ]; then
@@ -163,19 +175,21 @@ jobs:
             CANDIDATES=$(python3 -c "import json; print('\n'.join([r['version'].lstrip('v') for r in json.load(open('/tmp/node-index.json')) if r.get('lts')][:8]))")
             rm -f /tmp/node-index.json
             for cand in $CANDIDATES; do
-              DIG="$(curl --retry 4 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 120 -fsSL "https://hub.docker.com/v2/repositories/library/node/tags/${cand}-trixie-slim" 2>/dev/null | jq -r '.digest // empty' || true)"
-              if [ -n "$DIG" ]; then
+              if DIG="$(resolve_multiarch_digest "library/node" "${cand}-trixie-slim")"; then
                 NODE_VERSION="$cand"
                 BASE_DIGEST="$DIG"
                 break
               fi
+              echo "Skipping node:${cand}-trixie-slim (missing active linux/amd64 or linux/arm64 manifest)." >&2
             done
           else
-            BASE_DIGEST="$(curl --retry 4 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 120 -fsSL "https://hub.docker.com/v2/repositories/library/node/tags/${NODE_VERSION}-trixie-slim" | jq -r '.digest // empty')"
+            BASE_DIGEST="$(resolve_multiarch_digest "library/node" "${NODE_VERSION}-trixie-slim" || true)"
           fi
-          test -n "$NODE_VERSION"
-          NODE_BASE="node:${NODE_VERSION}-trixie-slim"
-          [ -n "$BASE_DIGEST" ] && NODE_BASE="${NODE_BASE}@${BASE_DIGEST}"
+          if [ -z "$NODE_VERSION" ] || [ -z "$BASE_DIGEST" ]; then
+            echo "ERROR: No recent node:*-trixie-slim tag publishes active linux/amd64 and linux/arm64 manifests." >&2
+            exit 1
+          fi
+          NODE_BASE="node:${NODE_VERSION}-trixie-slim@${BASE_DIGEST}"
 
           BUILD_DATE="$(date -u +%Y%m%d)"
           BUILD_DATE_ISO="$(date -u +%Y-%m-%d)"
