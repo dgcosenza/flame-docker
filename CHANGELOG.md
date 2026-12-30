@@ -16,6 +16,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). App
 
 <!-- changelog:auto -->
 
+## [2.1.0-0d6221d8] — 2026-12-30
+
+### Automated Daily Build
+- Verified components: Flame-Revamped `2.1.0 (0d6221d8)`, Node.js LTS `26.15.1`, Base OS `Debian 13.8 (trixie-slim)`.
+- Architectures verified: `linux/amd64, linux/arm64` (native smoke tests + Dive efficiency gate).
+- Upstream status: no new upstream release since previous build; refreshed base OS and dependencies.
+- Vulnerability gate: **0 fixable findings of any severity** in Trivy and Grype (SBOM scan) (16 upstream-unfixed).
+- Published multi-arch digest (Docker Hub + GHCR + GitLab): `dgcosenza/flame@sha256:4bcc9879baf48fbb5cfe8e7ad61be2125d5417ceb7890f8d4f335cb1a09b7416` (Cosign OIDC signed + SPDX/CycloneDX SBOM + SLSA L3 provenance).
+
+---
+
 ## [2.1.0-0d6221d8] — 2026-12-29
 
 ### Automated Daily Build
