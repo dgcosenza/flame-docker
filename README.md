@@ -31,6 +31,8 @@
 [![FNX Labs Catalog](https://img.shields.io/badge/catalog-FNX%20Labs-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
 [![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
 
+> **What it is for (Cloud, Docs & Files):** Lightweight self-hosted startpage and browser homepage for organizing self-hosted web services, bookmarks, and quick search links.
+
 A hardened, actively maintained container image for **Flame** (self-hosted startpage and dashboard), built on **Debian 13 (trixie)** and the **latest active Node.js LTS** runtime, maintained by **Daniel G. Cosenza from FNX Labs**.
 
 - **Docker Hub:** [`dgcosenza/flame`](https://hub.docker.com/r/dgcosenza/flame)
@@ -40,7 +42,6 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 - **Upstream Application:** [`AlexStapleton/Flame-Revamped`](https://github.com/AlexStapleton/Flame-Revamped) `v2.1.0` (fork of [`pawelmalak/flame`](https://github.com/pawelmalak/flame))
 - **License:** MIT
 
-
 ## Overview
 
 `dgcosenza/flame`, maintained by **Daniel G. Cosenza from FNX Labs**, replaces the legacy `pawelmalak/flame` (`v2.4.0` / EOL Node 20) image with a drop-in, hardened build on **Debian 13 (`trixie-slim`)** + **Node.js 26 LTS**:
@@ -49,7 +50,6 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 - **Current OS and runtime:** Official `node:<LTS>-trixie-slim`, upgraded at build time, with native `sqlite3` compiled against Debian 13 glibc and Node LTS.
 - **Zero-vulnerability build gates:** Client and server dependencies are updated, the frontend is rebuilt, unit tests run, `npm audit --audit-level=low` must report **0 vulnerabilities**, and Trivy plus Grype must report **0 fixable findings of any severity**.
 - **Audited packaging patches (`patches/`):** secrets file loading, `data/.secret` compatibility, mass-assignment allowlists, and replacement of `node-schedule` / `cron-parser` with built-in timers.
-
 
 ## Current Versions
 
@@ -72,7 +72,6 @@ A hardened, actively maintained container image for **Flame** (self-hosted start
 - Upstream AlexStapleton/Flame-Revamped published v2.1.1 (pinned patches remain on v2.1.0 until compatibility is verified).
 <!-- versions:end -->
 
-
 ## Tags and Versioning Policy
 
 Identical signed multi-arch digests are published to **Docker Hub** (`dgcosenza/flame`), **GHCR** (`ghcr.io/dgcosenza/flame`), and **GitLab Container Registry** (`registry.gitlab.com/dgcosenza/containers/flame`).
@@ -93,8 +92,6 @@ Identical signed multi-arch digests are published to **Docker Hub** (`dgcosenza/
 ```yaml
 image: dgcosenza/flame:latest@sha256:<digest>
 ```
-
-
 
 ## Supported Architectures
 
@@ -169,7 +166,6 @@ secrets:
     file: ./secrets/password
 ```
 
-
 ## Environment Variables
 
 At startup, `/run/secrets/*` files are loaded into uppercase environment variables first, followed by explicit `*_FILE` variables (`PASSWORD_FILE`, `SECRET_FILE`).
@@ -189,11 +185,9 @@ At startup, `/run/secrets/*` files are loaded into uppercase environment variabl
 
 *\*At least one of `PASSWORD`, `PASSWORD_FILE`, or `/run/secrets/password` is required.*
 
-
 ## Ports and Network Exposure
 
 Flame listens on **`5005/tcp`** (UI, `/api/*`, `/health`, `/socket`). Bind to a private LAN interface (e.g. `192.0.2.10:5005:5005`, RFC 5737 example) or `127.0.0.1:5005:5005` behind a reverse proxy; avoid unfirewalled `5005:5005`.
-
 
 ## Volumes and Data Layout
 
@@ -221,11 +215,9 @@ chown -R 1000:1000 /path/to/flame/data
 chmod 600 /path/to/flame/data/.secret
 ```
 
-
 ## Configuration
 
 Manage apps, categories, bookmarks, themes, search providers, and widgets in **Settings** (bottom-left gear icon). Public items are guest-visible; private items, write endpoints, and integration secrets (`WEATHER_API_KEY`, `PIHOLE_SECRETS`, `CALENDAR_SECRETS`) require admin login.
-
 
 ## Upgrading and Migrating from `pawelmalak/flame`
 
@@ -239,11 +231,9 @@ Key points (full step-by-step cutover, verification and rollback in [`docs/MIGRA
 - Pin by digest and recreate only the `flame` service.
 - Expect a one-time re-login (legacy JWTs lack the `pwf` claim).
 
-
 ## Backup and Restore
 
 Stop `flame` briefly before archiving `/app/data` (SQLite WAL mode) with `tar --numeric-owner`. GUI backups exclude secrets; use filesystem backups for full recovery ([`docs/BACKUP-RESTORE.md`](https://github.com/dgcosenza/flame-docker/blob/main/docs/BACKUP-RESTORE.md)).
-
 
 ## Supply-Chain Verification
 
@@ -272,7 +262,6 @@ cosign verify-attestation \
 gh attestation verify oci://ghcr.io/dgcosenza/flame:latest --owner dgcosenza
 ```
 
-
 ## Security Notes
 
 - **Non-root and read-only code:** Runs as `node` (UID/GID `1000`) with `no-new-privileges:true`. Application code is read-only; only `/app/data`, `/app/log`, and `/app/public/flame.css` are writable by UID `1000`.
@@ -283,7 +272,6 @@ gh attestation verify oci://ghcr.io/dgcosenza/flame:latest --owner dgcosenza
 - **LAN-only posture:** Public dashboard items are unauthenticated by design; bind Flame to a private LAN interface.
 - **Audit and CVE gate:** Builds fail on any `npm audit --audit-level=low` finding, or any fixable Trivy or Grype finding of any severity. See [`SECURITY.md`](https://github.com/dgcosenza/flame-docker/blob/main/SECURITY.md).
 
-
 ## Healthcheck
 
 ```dockerfile
@@ -292,7 +280,6 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
 ```
 
 `/app/healthcheck.js` sends an HTTP `GET` to `http://127.0.0.1:${PORT}/health` (5 s timeout) and exits `0` only on HTTP `200` with `{"status":"healthy"}`. `/health` validates both `data/config.json` accessibility and a live SQLite `SELECT 1` query (2 s timeout). Three consecutive failures mark the container `unhealthy`, signalling a process crash, port binding fault, missing config, or unreachable/corrupt SQLite database.
-
 
 ## Building from Source
 
@@ -304,18 +291,15 @@ docker buildx build --platform linux/amd64 --load -t dgcosenza/flame:local .
 
 Build arguments (`NODE_VERSION`, `FLAME_REPO`, `FLAME_VERSION`, `FLAME_COMMIT`, `IMAGE_*`) and the four-stage build are documented in [`docs/BUILD.md`](https://github.com/dgcosenza/flame-docker/blob/main/docs/BUILD.md).
 
-
 ## Update Policy
 
 [`.github/workflows/daily.yml`](https://github.com/dgcosenza/flame-docker/blob/main/.github/workflows/daily.yml) rebuilds daily, enforces the audit, Trivy, Grype, Dive, and smoke gates, publishes signed SLSA L3 digests, and syncs docs plus the Docker Hub overview. Details: [`docs/UPDATE-POLICY.md`](https://github.com/dgcosenza/flame-docker/blob/main/docs/UPDATE-POLICY.md). Pin deployments by `@sha256` digest.
-
 
 ## Design Decisions
 
 - **Debian 13 (`trixie-slim`) + Node LTS:** Clean native `sqlite3` glibc builds tracking Debian Security advisories.
 - **Dependency-free Node healthcheck:** Built-in `http` module eliminates `curl`/`wget` from runtime.
 - **Minimal runtime:** Excludes compilers, `git`, `npm`, `corepack`, and `yarn` while keeping `package-lock.json` for transparent scanning.
-
 
 ## Troubleshooting
 
@@ -324,8 +308,6 @@ Build arguments (`NODE_VERSION`, `FLAME_REPO`, `FLAME_VERSION`, `FLAME_COMMIT`, 
 - **Container `unhealthy` after migrating:** use `["CMD", "node", "/app/healthcheck.js"]` as `healthcheck.test`.
 
 More cases (logout after upgrade, CSP, rate limiter behind a proxy, WAL backups): [`docs/TROUBLESHOOTING.md`](https://github.com/dgcosenza/flame-docker/blob/main/docs/TROUBLESHOOTING.md).
-
-
 
 ## License
 
